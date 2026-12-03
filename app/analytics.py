@@ -385,53 +385,51 @@ def get_priority_recommendations(df: pd.DataFrame, scope_sido: str | None = None
 def get_sigungu_comparison_matrix(
     df: pd.DataFrame,
     sigungus: list[str],
-) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """선택된 다수 시군의 월별 비교표와 표준원인별 비교표를 반환한다."""
+) -> pd.DataFrame:
+    """선택된 시군을 월×표준원인별로 비교하는 매트릭스를 반환한다."""
+    columns = ["월", "표준원인", *sigungus, "합계"]
     if df.empty or not sigungus:
-        return pd.DataFrame(), pd.DataFrame()
+        return pd.DataFrame(columns=columns)
 
     sub = df[df["발생장소_시군구"].isin(sigungus)]
     if sub.empty:
-        return pd.DataFrame(), pd.DataFrame()
+        return pd.DataFrame(columns=columns)
 
-    month_pivot = (
-        pd.pivot_table(
-            sub,
-            index="발생월",
-            columns="발생장소_시군구",
-            values="피해면적_합계",
-            aggfunc="count",
-            fill_value=0,
-        )
-        .reindex(range(1, 13), fill_value=0)
+    matrix = (
+        sub.groupby(["발생월", "표준원인", "발생장소_시군구"], observed=True)
+        .size()
+        .unstack("발생장소_시군구", fill_value=0)
+        .reindex(columns=sigungus, fill_value=0)
+        .sort_index()
+        .reset_index()
+        .rename(columns={"발생월": "월"})
     )
-    month_pivot.index = [f"{m}월" for m in month_pivot.index]
-    month_pivot["합계"] = month_pivot.sum(axis=1)
-
-    cause_pivot = pd.pivot_table(
-        sub,
-        index="표준원인",
-        columns="발생장소_시군구",
-        values="피해면적_합계",
-        aggfunc="count",
-        fill_value=0,
-    )
-    cause_pivot["합계"] = cause_pivot.sum(axis=1)
-    cause_pivot = cause_pivot.sort_values("합계", ascending=False)
-    return month_pivot.reset_index().rename(columns={"index": "월", "발생월": "월"}), cause_pivot.reset_index()
+    matrix["월"] = matrix["월"].map(lambda month: f"{int(month)}월")
+    matrix["합계"] = matrix[sigungus].sum(axis=1)
+    return matrix[columns]
 
 
 def build_briefing_context(
     df_scope: pd.DataFrame,
-    df_parent: pd.DataFrame,
     scope_label: str,
     target_period_label: str,
+    df_peers: pd.DataFrame | None = None,
 ) -> dict[str, Any]:
     """AI 예방계획 브리핑 및 템플릿 폴백용 실측 통계 JSON 컨텍스트를 구성한다."""
     kpis = compute_kpis(df_scope)
-    parent_kpis = compute_kpis(df_parent)
     cause_df = get_cause_distribution(df_scope).head(5)
     month_df = get_monthly_distribution(df_scope).sort_values("발생건수", ascending=False).head(3)
+    peer_df = (
+        df_peers.groupby("발생장소_시군구", as_index=False)
+        .agg(
+            발생건수=("발생장소_시군구", "size"),
+            피해면적_ha=("피해면적_합계", "sum"),
+        )
+        .sort_values(["발생건수", "피해면적_ha"], ascending=False)
+        .head(3)
+        if df_peers is not None and not df_peers.empty
+        else pd.DataFrame(columns=["발생장소_시군구", "발생건수", "피해면적_ha"])
+    )
 
     return {
         "대상지역": scope_label,
@@ -440,8 +438,6 @@ def build_briefing_context(
         "총발생건수": kpis["count"],
         "총피해면적_ha": kpis["area"],
         "건당평균피해면적_ha": kpis["avg_area"],
-        "봄철_2_4월_건수": kpis["spring_count"],
-        "봄철_2_4월_비중_pct": kpis["spring_pct"],
         "피크시간대": f"{kpis['peak_hour']:02d}시" if kpis["peak_hour"] is not None else "-",
         "오후12_15시_비중_pct": kpis["peak_window_pct"],
         "상위발화원인": [
@@ -452,6 +448,12 @@ def build_briefing_context(
             {"월": r["라벨"], "건수": int(r["발생건수"]), "피해면적_ha": float(r["피해면적(ha)"])}
             for _, r in month_df.iterrows()
         ],
-        "비교기준_전체건수": parent_kpis["count"],
-        "비교기준_전체피해면적_ha": parent_kpis["area"],
+        "동일시도_비교시군": [
+            {
+                "시군구": row["발생장소_시군구"],
+                "발생건수": int(row["발생건수"]),
+                "피해면적_ha": float(row["피해면적_ha"]),
+            }
+            for _, row in peer_df.iterrows()
+        ],
     }

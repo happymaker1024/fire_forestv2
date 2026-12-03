@@ -17,6 +17,13 @@ from app.analytics import (
 from app.theme import COLORS, render_kpi_card, style_plotly_fig
 
 
+def _reset_monthly_trends_filters() -> None:
+    st.session_state["mt_metric_radio"] = "발생건수 추이 (건)"
+    st.session_state["mt_year_box"] = "4개년 통합 (2022–2025)"
+    st.session_state["mt_sido_box"] = "ALL"
+    st.session_state["mt_sg_box"] = "ALL"
+
+
 def _format_cross_cell(val: object, metric: str) -> str:
     if val is None or pd.isna(val):
         return "-"
@@ -97,7 +104,12 @@ def render_monthly_trends_tab(df: pd.DataFrame) -> None:
             render_kpi_card("월별 최고 피크", "-", "데이터 없음")
         with k4:
             render_kpi_card("요일별 집중 패턴", "-", "데이터 없음")
-        st.info("선택한 조건에 해당하는 산불 발생 이력이 없습니다.")
+        st.info("선택한 조건에 해당하는 산불 발생 이력이 없습니다. 필터 조건을 조정하거나 초기화해 주세요.")
+        st.button(
+            "필터 초기화",
+            key="btn_reset_mt_filters",
+            on_click=_reset_monthly_trends_filters,
+        )
         return
 
     kpis = compute_kpis(df_scope, scope_sido=picked_sido)

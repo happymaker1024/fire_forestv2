@@ -16,6 +16,21 @@ from app.data_loader import STANDARD_CAUSES
 from app.theme import render_badge, render_kpi_card
 
 
+def _clear_selected_sigungus() -> None:
+    st.session_state["he_sigungu_multi"] = []
+
+
+def _reset_history_filters() -> None:
+    st.session_state["he_sido_box"] = "강원"
+    st.session_state["he_sigungu_multi"] = []
+    st.session_state["he_years_multi"] = []
+    st.session_state["he_months_multi"] = []
+    st.session_state["he_causes_multi"] = []
+    st.session_state["he_area_box"] = "전체"
+    st.session_state["he_keyword_input"] = ""
+    st.session_state.pop("he_ai_result", None)
+
+
 def render_history_explorer_tab(df: pd.DataFrame) -> None:
     """다중 조건 이력 필터링, 시군 비교 매트릭스, CSV 다운로드 및 AI 브리핑 생성을 제공한다."""
     st.markdown("## 발생 이력 탐색 & 예방계획 리포트")
@@ -34,6 +49,7 @@ def render_history_explorer_tab(df: pd.DataFrame) -> None:
             index=default_sido_idx,
             format_func=lambda x: "전국 전체" if x == "ALL" else x,
             key="he_sido_box",
+            on_change=_clear_selected_sigungus,
         )
 
     sg_pool = (
@@ -101,6 +117,21 @@ def render_history_explorer_tab(df: pd.DataFrame) -> None:
         area_filter=area_opt,
         keyword=keyword,
     )
+    df_peers = None
+    if picked_sido != "ALL":
+        df_peers = filter_wildfire_data(
+            df,
+            years=picked_years or None,
+            sido=picked_sido,
+            months=picked_months or None,
+            causes=picked_causes or None,
+            area_filter=area_opt,
+            keyword=keyword,
+        )
+        if picked_sigungus:
+            df_peers = df_peers[
+                ~df_peers["발생장소_시군구"].isin(picked_sigungus)
+            ]
 
     kpis = compute_kpis(df_filtered, scope_sido=picked_sido)
     k1, k2, k3, k4 = st.columns(4)
@@ -125,6 +156,11 @@ def render_history_explorer_tab(df: pd.DataFrame) -> None:
 
     if df_filtered.empty:
         st.info("선택한 조건에 해당하는 산불 발생 이력이 없습니다. 필터 조건을 완화해 주세요.")
+        st.button(
+            "필터 초기화",
+            key="btn_reset_he_filters",
+            on_click=_reset_history_filters,
+        )
         return
 
     st.markdown("<div style='height:12px;'></div>", unsafe_allow_html=True)
@@ -135,15 +171,15 @@ def render_history_explorer_tab(df: pd.DataFrame) -> None:
         compare_targets = (
             df_filtered["발생장소_시군구"].value_counts().head(5).index.tolist()
         )
-    st.markdown(f"### 시군 비교 매트릭스 ({', '.join(compare_targets)})")
-    m_comp, c_comp = get_sigungu_comparison_matrix(df_filtered, compare_targets)
-    col_mc, col_cc = st.columns(2, gap="large")
-    with col_mc:
-        st.markdown("**월별 발생건수 비교**")
-        st.dataframe(m_comp, use_container_width=True, hide_index=True, height=320)
-    with col_cc:
-        st.markdown("**표준 발화 원인별 비교**")
-        st.dataframe(c_comp, use_container_width=True, hide_index=True, height=320)
+    st.markdown(f"### 시군 월별 × 표준원인 비교 매트릭스 ({', '.join(compare_targets)})")
+    st.caption("행은 발생 월과 표준 발화 원인, 열은 비교 시군별 발생건수입니다.")
+    comparison_matrix = get_sigungu_comparison_matrix(df_filtered, compare_targets)
+    st.dataframe(
+        comparison_matrix,
+        use_container_width=True,
+        hide_index=True,
+        height=380,
+    )
 
     # 3. 상세 이력 테이블 & 내보내기
     st.markdown("### 상세 산불 발생 이력 (정제 데이터)")
@@ -202,7 +238,7 @@ def render_history_explorer_tab(df: pd.DataFrame) -> None:
         if picked_months
         else "봄철 집중 (2~4월) 및 연간"
     )
-    briefing_ctx = build_briefing_context(df_filtered, df, scope_label, target_period)
+    briefing_ctx = build_briefing_context(df_filtered, scope_label, target_period, df_peers)
     template_md = render_template_briefing(briefing_ctx)
 
     dl1, dl2 = st.columns(2)
@@ -246,7 +282,7 @@ def render_history_explorer_tab(df: pd.DataFrame) -> None:
     # 4. 외부 LLM API 연동 AI 예방계획 브리핑 생성기 (T-09)
     st.markdown("### AI 지자체 예방계획 브리핑 초안 생성기")
     st.caption(
-        "선택된 지역·조건의 확정 실측 통계 JSON을 외부 LLM API(OpenAI)에 전달해 보고서용 브리핑 및 점검 체크리스트를 생성합니다. API 미연동·오류 시 표준 템플릿으로 폴백합니다."
+        "선택 지역과 목표 시기의 확정 실측 집계만 외부 LLM API(OpenAI)에 전달합니다. AI 브리핑은 목표 시기(봄철 2~4월, 가을·겨울 11~2월 또는 연간)를 우선 적용하고, 지역 비교는 동일 시도 내 통계이며 지리적 인접성을 뜻하지 않습니다. API 미연동·오류 시 표준 템플릿으로 폴백합니다."
     )
 
     b_col1, b_col2 = st.columns([1.5, 1.0], vertical_alignment="bottom")
@@ -259,17 +295,52 @@ def render_history_explorer_tab(df: pd.DataFrame) -> None:
     with b_col2:
         gen_clicked = st.button("AI 예방계획 브리핑 생성", type="primary", use_container_width=True, key="btn_gen_ai")
 
+    target_months = {
+        "봄철 산불조심기간 (2~4월)": [2, 3, 4],
+        "가을·겨울 난방기 (11~2월)": [11, 12, 1, 2],
+        "연간 종합 예방계획": None,
+    }[target_period_opt]
+    ai_scope = filter_wildfire_data(
+        df,
+        years=picked_years or None,
+        sido=picked_sido,
+        sigungus=picked_sigungus or None,
+        months=target_months,
+        causes=picked_causes or None,
+        area_filter=area_opt,
+        keyword=keyword,
+    )
+    ai_peers = None
+    if picked_sido != "ALL":
+        ai_peers = filter_wildfire_data(
+            df,
+            years=picked_years or None,
+            sido=picked_sido,
+            months=target_months,
+            causes=picked_causes or None,
+            area_filter=area_opt,
+            keyword=keyword,
+        )
+        if picked_sigungus:
+            ai_peers = ai_peers[
+                ~ai_peers["발생장소_시군구"].isin(picked_sigungus)
+            ]
+    ctx_ai = build_briefing_context(ai_scope, scope_label, target_period_opt, ai_peers)
+
     if gen_clicked:
-        ctx_ai = build_briefing_context(df_filtered, df, scope_label, target_period_opt)
         with st.spinner("실측 통계 기반 AI 예방계획 브리핑을 생성하고 있습니다..."):
             md_text, mode, notice = generate_ai_briefing(ctx_ai)
         st.session_state["he_ai_result"] = {
             "md": md_text,
             "mode": mode,
             "notice": notice,
+            "context": ctx_ai,
         }
 
     ai_res = st.session_state.get("he_ai_result")
+    if ai_res and ai_res.get("context") != ctx_ai:
+        st.session_state.pop("he_ai_result", None)
+        ai_res = None
     if ai_res:
         badge_tone = "sage" if ai_res["mode"] == "llm" else "warning"
         badge_txt = "OpenAI API 연동" if ai_res["mode"] == "llm" else "표준 템플릿 폴백"

@@ -34,6 +34,34 @@ def _init_state() -> None:
             st.session_state[k] = v
 
 
+def _set_region_scope(sido: str) -> None:
+    st.session_state["rc_sido"] = sido
+    st.session_state["rc_sigungu"] = "ALL"
+    st.session_state["rc_sido_box"] = sido
+    st.session_state["rc_sg_box"] = "ALL"
+
+
+def _sync_sido_filter() -> None:
+    st.session_state["rc_sido"] = st.session_state["rc_sido_box"]
+    st.session_state["rc_sigungu"] = "ALL"
+    st.session_state["rc_sg_box"] = "ALL"
+
+
+def _sync_sigungu_filter() -> None:
+    st.session_state["rc_sigungu"] = st.session_state["rc_sg_box"]
+
+
+def _reset_regional_filters() -> None:
+    st.session_state["rc_metric"] = "count"
+    st.session_state["rc_metric_radio"] = "발생건수 기준 (건)"
+    st.session_state["rc_year"] = "전체"
+    st.session_state["rc_year_select"] = "전체 (2022–2025)"
+    st.session_state["rc_sido"] = "ALL"
+    st.session_state["rc_sigungu"] = "ALL"
+    st.session_state["rc_sido_box"] = "ALL"
+    st.session_state["rc_sg_box"] = "ALL"
+
+
 def render_regional_cause_tab(df: pd.DataFrame) -> None:
     """전국 기본 진입 + 강원 시군 집중 퀵필터 및 드릴다운 심층 분석 뷰를 렌더링한다."""
     _init_state()
@@ -69,32 +97,37 @@ def render_regional_cause_tab(df: pd.DataFrame) -> None:
 
     with c_quick:
         if st.session_state["rc_sido"] == "강원":
-            if st.button("강원 선택됨 × (전국 보기)", use_container_width=True, type="secondary", key="btn_reset_gw"):
-                st.session_state["rc_sido"] = "ALL"
-                st.session_state["rc_sigungu"] = "ALL"
-                st.rerun()
+            st.button(
+                "강원 선택됨 × (전국 보기)",
+                use_container_width=True,
+                type="secondary",
+                key="btn_reset_gw",
+                on_click=_set_region_scope,
+                args=("ALL",),
+            )
         else:
-            if st.button("강원 시군 집중 (218건)", use_container_width=True, type="primary", key="btn_focus_gw"):
-                st.session_state["rc_sido"] = "강원"
-                st.session_state["rc_sigungu"] = "ALL"
-                st.rerun()
+            st.button(
+                "강원 시군 집중 (218건)",
+                use_container_width=True,
+                type="primary",
+                key="btn_focus_gw",
+                on_click=_set_region_scope,
+                args=("강원",),
+            )
 
     sido_options = ["ALL"] + sorted(df["발생장소_시도"].unique().tolist())
     with c_sido:
         cur_sido = st.session_state["rc_sido"]
         if cur_sido not in sido_options:
             cur_sido = "ALL"
-        picked_sido = st.selectbox(
+        st.selectbox(
             "시도 드릴다운",
             options=sido_options,
             index=sido_options.index(cur_sido),
             format_func=lambda x: "전국 전체" if x == "ALL" else x,
             key="rc_sido_box",
+            on_change=_sync_sido_filter,
         )
-        if picked_sido != st.session_state["rc_sido"]:
-            st.session_state["rc_sido"] = picked_sido
-            st.session_state["rc_sigungu"] = "ALL"
-            st.rerun()
 
     with c_sigungu:
         if st.session_state["rc_sido"] != "ALL":
@@ -105,16 +138,14 @@ def render_regional_cause_tab(df: pd.DataFrame) -> None:
             )
             sg_options = ["ALL"] + sg_list
             cur_sg = st.session_state["rc_sigungu"] if st.session_state["rc_sigungu"] in sg_options else "ALL"
-            picked_sg = st.selectbox(
+            st.selectbox(
                 "시군구 세부 필터",
                 options=sg_options,
                 index=sg_options.index(cur_sg),
                 format_func=lambda x: f"{st.session_state['rc_sido']} 전체" if x == "ALL" else x,
                 key="rc_sg_box",
+                on_change=_sync_sigungu_filter,
             )
-            if picked_sg != st.session_state["rc_sigungu"]:
-                st.session_state["rc_sigungu"] = picked_sg
-                st.rerun()
         else:
             st.selectbox(
                 "시군구 세부 필터",
@@ -154,7 +185,12 @@ def render_regional_cause_tab(df: pd.DataFrame) -> None:
             render_kpi_card("최다 발생 지역", "-", "데이터 없음")
         with k4:
             render_kpi_card("최다 원인 및 피크 시간", "-", "데이터 없음")
-        st.info("선택한 조건에 해당하는 산불 발생 이력이 없습니다. 연도 또는 지역 필터를 조정해 주세요.")
+        st.info("선택한 조건에 해당하는 산불 발생 이력이 없습니다. 연도 또는 지역 필터를 조정하거나 초기화해 주세요.")
+        st.button(
+            "필터 초기화",
+            key="btn_reset_rc_filters",
+            on_click=_reset_regional_filters,
+        )
         return
 
     # 4. 상단 KPI 4종
