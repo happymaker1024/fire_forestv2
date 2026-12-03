@@ -48,6 +48,10 @@ def _compute_simulated_risk(
         (grouped["발생건수"] / max_cnt) * 24.0
         + ((grouped["피해면적"] / max_area) ** 0.35) * 14.0
     )
+    grouped["과거이력점수"] = hist_score
+    grouped["건조도점수"] = dryness_pts
+    grouped["풍속점수"] = wind_pts
+    grouped["기상점수"] = weather_score
     raw_score = (weather_score + hist_score).clip(15.0, 99.0).round(0).astype(int)
     grouped["위험지수"] = raw_score
 
@@ -135,6 +139,11 @@ def render_risk_simulator_tab(df: pd.DataFrame) -> None:
     else:
         filtered_sim = sim_df
 
+    scenario_signature = (target_month, humidity, wind, sido_scope, alert_filter)
+    if st.session_state.get("rs_scenario_signature") != scenario_signature:
+        st.session_state.pop("rs_risk_table", None)
+        st.session_state["rs_scenario_signature"] = scenario_signature
+
     avg_score = float(sim_df["위험지수"].mean())
     sev_cnt = int((sim_df["경보단계"] == "심각").sum())
     warn_cnt = int((sim_df["경보단계"] == "경계").sum())
@@ -158,25 +167,32 @@ def render_risk_simulator_tab(df: pd.DataFrame) -> None:
         if filtered_sim.empty:
             st.info("선택한 경보 단계에 해당하는 시군구가 없습니다.")
             return
-        st.dataframe(
-            filtered_sim[["시군구명", "위험지수", "경보단계", "발생건수", "피해면적", "주요원인"]].head(20).rename(
+        st.caption("표에서 행을 선택하면 우측 인스펙터의 위험 요인과 대응 지침이 갱신됩니다.")
+        table_df = filtered_sim[
+            ["시군구명", "위험지수", "경보단계", "발생건수", "피해면적", "주요원인"]
+        ].reset_index(drop=True).rename(
                 columns={"발생건수": f"{target_month}월이력(건)", "피해면적": "피해면적(ha)"}
-            ),
+            )
+        selection = st.dataframe(
+            table_df,
             use_container_width=True,
             hide_index=True,
             height=380,
+            on_select="rerun",
+            selection_mode="single-row",
+            selection_default={"selection": {"rows": [0]}},
+            key="rs_risk_table",
+            alt="시군구별 모의 위험도 전체 목록",
             column_config={
                 "피해면적(ha)": st.column_config.NumberColumn("피해면적 (ha)", format="%.2f"),
             },
         )
+        selected_rows = selection.selection.rows
+        selected_position = int(selected_rows[0]) if selected_rows else 0
+        sel = filtered_sim.iloc[selected_position]
+        selected_name = str(sel["시군구명"])
 
     with col_ins:
-        selected_name = st.selectbox(
-            "상세 예측 인스펙터 대상 시군구",
-            options=filtered_sim["시군구명"].tolist(),
-            key="rs_inspector_box",
-        )
-        sel = filtered_sim[filtered_sim["시군구명"] == selected_name].iloc[0]
         tone = "error" if sel["경보단계"] == "심각" else ("warning" if sel["경보단계"] == "경계" else "default")
 
         st.markdown(
@@ -195,6 +211,27 @@ def render_risk_simulator_tab(df: pd.DataFrame) -> None:
             </div>
             """,
             unsafe_allow_html=True,
+        )
+
+        st.markdown("#### 위험 산출 요인 분해")
+        factor_history, factor_humidity, factor_wind = st.columns(3)
+        with factor_history:
+            st.metric("과거 동일 월 이력", f"{float(sel['과거이력점수']):.1f} / 38점")
+        with factor_humidity:
+            st.metric(
+                "습도 건조도 가중치",
+                f"{float(sel['건조도점수']):.1f}점",
+                f"실효습도 {humidity}%",
+            )
+        with factor_wind:
+            st.metric(
+                "풍속 가중치",
+                f"{float(sel['풍속점수']):.1f}점",
+                f"순간풍속 {wind:.1f} m/s",
+            )
+        st.caption(
+            f"기상 가중치 합계 {float(sel['기상점수']):.1f}점 / 62점 · "
+            f"모의 위험지수 {int(sel['위험지수'])}점"
         )
 
         # 향후 12시간(09시~20시) 오후 14시 피크 모의 곡선
