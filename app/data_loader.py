@@ -10,6 +10,27 @@ import streamlit as st
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_DATA_PATH = PROJECT_ROOT / "data" / "산불발생통계(20251110).csv"
 
+SOURCE_COLUMNS: tuple[str, ...] = (
+    "발생일시_년",
+    "발생일시_월",
+    "발생일시_일",
+    "발생일시_시간",
+    "발생일시_요일",
+    "진화종료시간_년",
+    "진화종료시간_월",
+    "진화종료시간_일",
+    "진화종료시간_시간",
+    "발생장소_관서",
+    "발생장소_시도",
+    "발생장소_시군구",
+    "발생장소_읍면",
+    "발생장소_동리",
+    "발생원인_구분",
+    "발생원인_세부원인",
+    "발생원인_기타",
+    "피해면적_합계",
+)
+
 STANDARD_CAUSES: tuple[str, ...] = (
     "입산자 실화",
     "담뱃불 실화",
@@ -150,8 +171,22 @@ def clean_wildfire_dataframe(raw_df: pd.DataFrame) -> pd.DataFrame:
 
 
 @st.cache_data(show_spinner=False)
-def load_wildfire_data(csv_path: Path | str = DEFAULT_DATA_PATH) -> pd.DataFrame:
-    """읽기 전용 원천 CSV를 CP949로 로드해 정제된 DataFrame을 반환한다."""
+def load_wildfire_source_data(csv_path: Path | str = DEFAULT_DATA_PATH) -> pd.DataFrame:
+    """읽기 전용 원천 CSV를 CP949로 로드해 원본 필드값을 반환한다."""
     path = Path(csv_path)
     raw_df = pd.read_csv(path, encoding="cp949", dtype=str, keep_default_na=False)
-    return clean_wildfire_dataframe(raw_df)
+    missing_columns = [column for column in SOURCE_COLUMNS if column not in raw_df.columns]
+    extra_columns = [column for column in raw_df.columns if column not in SOURCE_COLUMNS]
+    if missing_columns or extra_columns:
+        raise ValueError(
+            "원천 CSV 스키마가 올바르지 않습니다. "
+            f"누락 컬럼: {', '.join(missing_columns) or '없음'}; "
+            f"추가 컬럼: {', '.join(extra_columns) or '없음'}"
+        )
+    return raw_df.loc[:, list(SOURCE_COLUMNS)].copy()
+
+
+@st.cache_data(show_spinner=False)
+def load_wildfire_data(csv_path: Path | str = DEFAULT_DATA_PATH) -> pd.DataFrame:
+    """읽기 전용 원천 CSV를 CP949로 로드해 정제된 DataFrame을 반환한다."""
+    return clean_wildfire_dataframe(load_wildfire_source_data(csv_path))

@@ -245,7 +245,10 @@ def inject_theme() -> None:
     )
 
 
-def render_shell_header(total_count: int) -> None:
+def render_shell_header(
+    total_count: int,
+    period_label: str = "2022–2025 (9월)",
+) -> None:
     """상단 산불예방통계 브랜드 헤더 및 데이터 요약 배지를 렌더링한다."""
     st.markdown(
         f"""
@@ -262,7 +265,7 @@ def render_shell_header(total_count: int) -> None:
             </div>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-            <span class="sb-pill tabular-nums">데이터 기준: 2022–2025 (9월) · {total_count:,}건</span>
+            <span class="sb-pill tabular-nums">데이터 기준: {html.escape(period_label)} · {total_count:,}건</span>
             <span class="sb-pill sb-pill-warning">봄철(2~4월) 집중 경보 분석</span>
           </div>
         </div>
