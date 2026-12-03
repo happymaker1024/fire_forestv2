@@ -1,0 +1,554 @@
+<!DOCTYPE html><html lang="ko"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>월별·연도별 산불 발생 추이 통계 — 산불예방통계 (Sanbul Analytics)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#6E2517',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#8C3B2B',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#2C694E',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D8F3E5',
+        'light-on-secondary-container': '#133A29',
+        'light-tertiary': '#004541',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#D2EBE8',
+        'light-on-tertiary-container': '#003733',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF8F5',
+        'light-on-background': '#221A18',
+        'light-surface': '#FAF8F5',
+        'light-surface-dim': '#EAE3DC',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F5F1EC',
+        'light-surface-container': '#EFE9E2',
+        'light-surface-container-high': '#E8E0D8',
+        'light-surface-container-highest': '#E0D7CE',
+        'light-on-surface': '#221A18',
+        'light-surface-variant': '#EFE9E2',
+        'light-on-surface-variant': '#55423F',
+        'light-outline': '#88726E',
+        'light-outline-variant': '#DBC1BC',
+        'light-inverse-surface': '#382E2C',
+        'light-inverse-on-surface': '#FAF8F5',
+        'light-inverse-primary': '#FFB4A5',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"IBM Plex Sans KR"', 'sans-serif'],
+        'headline': ['"IBM Plex Sans KR"', 'sans-serif'],
+        'title': ['"Noto Sans KR"', 'sans-serif'],
+        'body': ['"Noto Sans KR"', 'sans-serif'],
+        'label': ['"Noto Sans KR"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'mono-metric': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Noto+Sans+KR:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Application Header (Shared Shell) -->
+    <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant">
+      <div class="max-w-[1360px] mx-auto px-gutter-lg md:px-page-margin h-16 flex items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-xl">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-light-primary text-light-on-primary">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">forest</span>
+            </span>
+            <div class="flex flex-col">
+              <span class="font-headline text-title-md text-light-on-surface leading-tight" data-design-text-token="title-md">산불예방통계</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">산림청·지자체 방재 분석 시스템</span>
+            </div>
+          </div>
+
+          <nav aria-label="주 메뉴" class="hidden md:flex items-center gap-gutter-xs">
+            <a href="../regional-cause-analysis/RegionalCauseAnalysis.html" class="px-gutter-md py-gutter-sm rounded font-body text-label-lg text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">지역별·원인별 심층 분석</span>
+            </a>
+            <a href="../realtime-risk-alert/RealtimeRiskAlert.html" class="px-gutter-md py-gutter-sm rounded font-body text-label-lg text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">실시간 위험도·경보</span>
+            </a>
+            <a href="../monthly-annual-trends/MonthlyAnnualTrends.html" aria-current="page" class="px-gutter-md py-gutter-sm rounded bg-light-surface-container font-body text-label-lg text-light-primary transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">월별·연도별 추이</span>
+            </a>
+            <a href="#explorer" class="px-gutter-md py-gutter-sm rounded font-body text-label-lg text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">발생 이력 탐색</span>
+            </a>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-gutter-md">
+          <span class="hidden sm:inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low border border-light-outline-variant font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
+            <span class="material-symbols-outlined text-[15px] text-light-secondary" aria-hidden="true">database</span>
+            <span data-design-text-token="mono-sm">2022–2025 · 2,020건</span>
+          </span>
+          <!-- COMPONENT: button-primary -->
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" onclick="document.getElementById(&#39;seasonal-matrix-section&#39;).scrollIntoView({behavior:&#39;smooth&#39;})" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary font-body text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
+            <span data-design-text-token="label-lg">예방 대책 보기</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 max-w-[1360px] w-full mx-auto px-gutter-lg md:px-page-margin py-section flex flex-col gap-section">
+
+      <!-- Page Title & Metric Toggle -->
+      <section class="flex flex-col gap-gutter-lg">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 class="font-headline text-display-lg-mobile md:text-display-lg text-light-on-surface text-balance" data-design-text-token="display-lg">
+              월별·연도별 산불 발생 추이 통계
+            </h1>
+            <p class="font-body text-body-md text-light-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-md">
+              2022년부터 2025년까지 4개년 산불 발생건수와 피해면적의 계절적 파동 및 연도별 대형화 추이를 비교 분석합니다.
+            </p>
+          </div>
+
+          <div class="inline-flex items-center p-gutter-xs rounded bg-light-surface-container border border-light-outline-variant self-start md:self-auto" role="group" aria-label="추이 지표 전환">
+            <button type="button" id="btn-trend-count" onclick="setTrendMetric(&#39;count&#39;)" class="px-gutter-md py-gutter-xs rounded-sm bg-light-surface-container-lowest text-light-primary font-body text-label-lg shadow-[0_1px_2px_rgba(34,26,24,0.06)] transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">발생건수 추이 (건)</span>
+            </button>
+            <button type="button" id="btn-trend-area" onclick="setTrendMetric(&#39;area&#39;)" class="px-gutter-md py-gutter-xs rounded-sm text-light-on-surface-variant hover:text-light-on-surface font-body text-label-lg transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">피해면적 추이 (ha)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Year Selector Chips -->
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md bg-light-surface-container-lowest border border-light-outline-variant rounded-md px-gutter-lg py-gutter-md">
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <span class="font-body text-label-lg text-light-on-surface-variant mr-gutter-xs" data-design-text-token="label-lg">비교 연도</span>
+            <!-- COMPONENT: chip-filter-selected -->
+            <button data-component-id="chip-filter-selected" data-component-type="chip" data-component-variant="filter" aria-pressed="true" type="button" onclick="setFocusYear(&#39;ALL&#39;, this)" class="trend-year-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary border border-light-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="body-sm">4개년 통합 (2022–2025)</span>
+            </button>
+            <!-- COMPONENT: chip-action -->
+            <button data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" onclick="setFocusYear(&#39;2025&#39;, this)" class="trend-year-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant font-body text-body-sm transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low">
+              <span data-design-text-token="body-sm">2025년 (1–9월)</span>
+            </button>
+            <button data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" onclick="setFocusYear(&#39;2024&#39;, this)" class="trend-year-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant font-body text-body-sm transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low">
+              <span data-design-text-token="body-sm">2024년</span>
+            </button>
+            <button data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" onclick="setFocusYear(&#39;2023&#39;, this)" class="trend-year-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant font-body text-body-sm transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low">
+              <span data-design-text-token="body-sm">2023년</span>
+            </button>
+            <button data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" onclick="setFocusYear(&#39;2022&#39;, this)" class="trend-year-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant font-body text-body-sm transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low">
+              <span data-design-text-token="body-sm">2022년</span>
+            </button>
+          </div>
+
+          <!-- COMPONENT: chip-with-icon -->
+          <span data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-warning-container text-on-warning-container font-body text-body-sm">
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">trending_up</span>
+            <span data-design-text-token="body-sm">2025년 건당 피해면적 급증</span>
+          </span>
+        </div>
+      </section>
+
+      <!-- Top KPI Strip (4 metrics) -->
+      <section aria-label="연도별·월별 핵심 추이 지표" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-xl items-stretch">
+        <!-- COMPONENT: card-elevated -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl shadow-[0_2px_10px_rgba(34,26,24,0.04)] flex flex-col justify-between gap-gutter-sm">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <h2 class="font-body text-label-lg text-light-on-surface-variant" data-design-text-token="label-lg">선택 기간 총 발생</h2>
+            <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">calendar_month</span>
+          </header>
+          <div class="flex items-baseline gap-gutter-sm">
+            <span id="trend-kpi-count" class="font-mono text-mono-metric text-light-on-surface tabular-nums" data-design-text-token="mono-metric">2,020</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">건</span>
+          </div>
+          <p id="trend-kpi-count-sub" class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">연평균 505건 · 2022년(756건) 최다</p>
+        </article>
+
+        <!-- COMPONENT: card-elevated -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl shadow-[0_2px_10px_rgba(34,26,24,0.04)] flex flex-col justify-between gap-gutter-sm">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <h2 class="font-body text-label-lg text-light-on-surface-variant" data-design-text-token="label-lg">선택 기간 피해면적</h2>
+            <span class="material-symbols-outlined text-[18px] text-light-error" aria-hidden="true">area_chart</span>
+          </header>
+          <div class="flex items-baseline gap-gutter-sm">
+            <span id="trend-kpi-area" class="font-mono text-mono-metric text-light-on-surface tabular-nums" data-design-text-token="mono-metric">134,928.49</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">ha</span>
+          </div>
+          <p id="trend-kpi-area-sub" class="font-body text-body-sm text-light-error" data-design-text-token="body-sm">2025년 105,011.38 ha (전체의 77.8%)</p>
+        </article>
+
+        <!-- COMPONENT: card-elevated -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl shadow-[0_2px_10px_rgba(34,26,24,0.04)] flex flex-col justify-between gap-gutter-sm">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <h2 class="font-body text-label-lg text-light-on-surface-variant" data-design-text-token="label-lg">월별 최고 피크</h2>
+            <span class="material-symbols-outlined text-[18px] text-warning" aria-hidden="true">bar_chart</span>
+          </header>
+          <div class="flex items-center gap-gutter-sm">
+            <span id="trend-kpi-peak" class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">3월 · 529건</span>
+          </div>
+          <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">4월(434건) · 2월(339건) 순으로 봄철 집중</p>
+        </article>
+
+        <!-- COMPONENT: card-elevated -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl shadow-[0_2px_10px_rgba(34,26,24,0.04)] flex flex-col justify-between gap-gutter-sm">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <h2 class="font-body text-label-lg text-light-on-surface-variant" data-design-text-token="label-lg">요일별 집중 패턴</h2>
+            <span class="material-symbols-outlined text-[18px] text-light-secondary" aria-hidden="true">date_range</span>
+          </header>
+          <div class="flex items-center gap-gutter-sm">
+            <span class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">주말 34.1%</span>
+          </div>
+          <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">일요일 353건 · 토요일 335건 (총 688건)</p>
+        </article>
+      </section>
+
+      <!-- Main Charts Row: Monthly 12-Month Bar Chart + Annual Comparison Cards -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+        <!-- Left (7 cols): 월별 산불 발생 추이 (1월~12월) -->
+        <div class="lg:col-span-7 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl shadow-[0_2px_10px_rgba(34,26,24,0.04)] flex flex-col gap-gutter-lg">
+          <div class="flex items-start justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <h2 id="monthly-chart-title" class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">1–12월 월별 발생 추이 (4개년 합계)</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">2–4월 봄철 건조기에 연간 발생의 64.5%가 집중되며, 7–9월 장마기에는 급감합니다.</p>
+            </div>
+            <span id="monthly-chart-unit" class="font-mono text-mono-sm text-light-primary tabular-nums" data-design-text-token="mono-sm">단위: 건</span>
+          </div>
+
+          <div id="monthly-bars" class="grid grid-cols-12 gap-gutter-sm items-end h-56 pt-gutter-lg border-b border-light-outline-variant pb-gutter-sm">
+            <!-- Populated by JS -->
+          </div>
+          <div class="grid grid-cols-12 gap-gutter-sm text-center font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
+            <span data-design-text-token="mono-sm">1월</span>
+            <span data-design-text-token="mono-sm">2월</span>
+            <span class="text-light-primary" data-design-text-token="mono-sm">3월</span>
+            <span class="text-light-primary" data-design-text-token="mono-sm">4월</span>
+            <span data-design-text-token="mono-sm">5월</span>
+            <span data-design-text-token="mono-sm">6월</span>
+            <span data-design-text-token="mono-sm">7월</span>
+            <span data-design-text-token="mono-sm">8월</span>
+            <span data-design-text-token="mono-sm">9월</span>
+            <span data-design-text-token="mono-sm">10월</span>
+            <span data-design-text-token="mono-sm">11월</span>
+            <span data-design-text-token="mono-sm">12월</span>
+          </div>
+        </div>
+
+        <!-- Right (5 cols): 연도별 발생건수 vs 피해면적 비교 -->
+        <div class="lg:col-span-5 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl shadow-[0_2px_10px_rgba(34,26,24,0.04)] flex flex-col gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">연도별 발생건수 vs 피해면적</h2>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">발생건수는 감소 추세이나 2025년 대형 산불로 건당 피해면적이 급증했습니다.</p>
+          </div>
+
+          <div class="flex flex-col gap-gutter-md">
+            <div class="p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">2025년 (1–9월)</span>
+                <span class="font-mono text-mono-sm text-light-error tabular-nums" data-design-text-token="mono-sm">397건 · 105,011.38 ha</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-light-surface-container overflow-hidden">
+                <div class="h-full rounded-full bg-light-error" style="width:100%"></div>
+              </div>
+              <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">건당 평균 264.51 ha (의성·산청 대형화)</span>
+            </div>
+
+            <div class="p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">2024년</span>
+                <span class="font-mono text-mono-sm text-light-secondary tabular-nums" data-design-text-token="mono-sm">278건 · 131.93 ha</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-light-surface-container overflow-hidden">
+                <div class="h-full rounded-full bg-light-secondary" style="width:37%"></div>
+              </div>
+              <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">건당 평균 0.47 ha (초기 진화 성과)</span>
+            </div>
+
+            <div class="p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">2023년</span>
+                <span class="font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">589건 · 4,988.02 ha</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-light-surface-container overflow-hidden">
+                <div class="h-full rounded-full bg-light-primary-container" style="width:78%"></div>
+              </div>
+              <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">3월 229건 단일 월 최다 발생 기록</span>
+            </div>
+
+            <div class="p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">2022년</span>
+                <span class="font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">756건 · 24,797.16 ha</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-light-surface-container overflow-hidden">
+                <div class="h-full rounded-full bg-light-primary" style="width:100%"></div>
+              </div>
+              <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">4개년 중 연간 발생건수 최다(756건)</span>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- Bottom: 연도×월별 교차 매트릭스 테이블 -->
+      <section id="seasonal-matrix-section" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl shadow-[0_2px_10px_rgba(34,26,24,0.04)] flex flex-col gap-gutter-lg">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-sm">
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">연도 × 월별 산불 발생건수 교차표</h2>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">각 연도의 계절별 발생 집중 월을 한눈에 비교해 방재 인력 사전 배치 시기를 결정합니다.</p>
+          </div>
+          <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">단위: 건 (2025년은 9월까지)</span>
+        </div>
+
+        <!-- COMPONENT: table-interactive -->
+        <div data-component-id="table-interactive" data-component-type="table" data-component-variant="interactive" class="w-full overflow-x-auto border border-light-outline-variant rounded">
+          <table class="w-full text-right border-collapse">
+            <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+              <tr>
+                <th scope="col" class="px-gutter-md py-gutter-sm text-left font-body text-body-sm text-light-on-surface-variant whitespace-nowrap"><span data-design-text-token="body-sm">연도</span></th>
+                <th scope="col" class="px-gutter-sm py-gutter-sm font-body text-body-sm text-light-on-surface-variant whitespace-nowrap"><span data-design-text-token="body-sm">1월</span></th>
+                <th scope="col" class="px-gutter-sm py-gutter-sm font-body text-body-sm text-light-on-surface-variant whitespace-nowrap"><span data-design-text-token="body-sm">2월</span></th>
+                <th scope="col" class="px-gutter-sm py-gutter-sm font-body text-body-sm text-light-primary whitespace-nowrap"><span data-design-text-token="body-sm">3월</span></th>
+                <th scope="col" class="px-gutter-sm py-gutter-sm font-body text-body-sm text-light-primary whitespace-nowrap"><span data-design-text-token="body-sm">4월</span></th>
+                <th scope="col" class="px-gutter-sm py-gutter-sm font-body text-body-sm text-light-on-surface-variant whitespace-nowrap"><span data-design-text-token="body-sm">5월</span></th>
+                <th scope="col" class="px-gutter-sm py-gutter-sm font-body text-body-sm text-light-on-surface-variant whitespace-nowrap"><span data-design-text-token="body-sm">6월</span></th>
+                <th scope="col" class="px-gutter-sm py-gutter-sm font-body text-body-sm text-light-on-surface-variant whitespace-nowrap"><span data-design-text-token="body-sm">7월</span></th>
+                <th scope="col" class="px-gutter-sm py-gutter-sm font-body text-body-sm text-light-on-surface-variant whitespace-nowrap"><span data-design-text-token="body-sm">8월</span></th>
+                <th scope="col" class="px-gutter-sm py-gutter-sm font-body text-body-sm text-light-on-surface-variant whitespace-nowrap"><span data-design-text-token="body-sm">9월</span></th>
+                <th scope="col" class="px-gutter-sm py-gutter-sm font-body text-body-sm text-light-on-surface-variant whitespace-nowrap"><span data-design-text-token="body-sm">10월</span></th>
+                <th scope="col" class="px-gutter-sm py-gutter-sm font-body text-body-sm text-light-on-surface-variant whitespace-nowrap"><span data-design-text-token="body-sm">11월</span></th>
+                <th scope="col" class="px-gutter-sm py-gutter-sm font-body text-body-sm text-light-on-surface-variant whitespace-nowrap"><span data-design-text-token="body-sm">12월</span></th>
+                <th scope="col" class="px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface whitespace-nowrap"><span data-design-text-token="body-sm">합계</span></th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-light-outline-variant font-mono text-mono-sm tabular-nums">
+              <tr class="hover:bg-light-surface-container-low">
+                <td class="px-gutter-md py-gutter-sm text-left font-body text-body-md text-light-on-surface" data-design-text-token="body-md">2025</td>
+                <td class="px-gutter-sm py-gutter-sm">44</td>
+                <td class="px-gutter-sm py-gutter-sm">74</td>
+                <td class="px-gutter-sm py-gutter-sm bg-light-error-container text-light-on-error-container">144</td>
+                <td class="px-gutter-sm py-gutter-sm">82</td>
+                <td class="px-gutter-sm py-gutter-sm">6</td>
+                <td class="px-gutter-sm py-gutter-sm">27</td>
+                <td class="px-gutter-sm py-gutter-sm">11</td>
+                <td class="px-gutter-sm py-gutter-sm">8</td>
+                <td class="px-gutter-sm py-gutter-sm">1</td>
+                <td class="px-gutter-sm py-gutter-sm text-light-on-surface-variant">-</td>
+                <td class="px-gutter-sm py-gutter-sm text-light-on-surface-variant">-</td>
+                <td class="px-gutter-sm py-gutter-sm text-light-on-surface-variant">-</td>
+                <td class="px-gutter-md py-gutter-sm text-light-primary">397</td>
+              </tr>
+              <tr class="hover:bg-light-surface-container-low">
+                <td class="px-gutter-md py-gutter-sm text-left font-body text-body-md text-light-on-surface" data-design-text-token="body-md">2024</td>
+                <td class="px-gutter-sm py-gutter-sm">17</td>
+                <td class="px-gutter-sm py-gutter-sm">11</td>
+                <td class="px-gutter-sm py-gutter-sm bg-warning-container text-on-warning-container">74</td>
+                <td class="px-gutter-sm py-gutter-sm">67</td>
+                <td class="px-gutter-sm py-gutter-sm">17</td>
+                <td class="px-gutter-sm py-gutter-sm">28</td>
+                <td class="px-gutter-sm py-gutter-sm">0</td>
+                <td class="px-gutter-sm py-gutter-sm">7</td>
+                <td class="px-gutter-sm py-gutter-sm">6</td>
+                <td class="px-gutter-sm py-gutter-sm">2</td>
+                <td class="px-gutter-sm py-gutter-sm">18</td>
+                <td class="px-gutter-sm py-gutter-sm">31</td>
+                <td class="px-gutter-md py-gutter-sm text-light-on-surface">278</td>
+              </tr>
+              <tr class="hover:bg-light-surface-container-low">
+                <td class="px-gutter-md py-gutter-sm text-left font-body text-body-md text-light-on-surface" data-design-text-token="body-md">2023</td>
+                <td class="px-gutter-sm py-gutter-sm">38</td>
+                <td class="px-gutter-sm py-gutter-sm">111</td>
+                <td class="px-gutter-sm py-gutter-sm bg-light-error-container text-light-on-error-container">229</td>
+                <td class="px-gutter-sm py-gutter-sm">105</td>
+                <td class="px-gutter-sm py-gutter-sm">32</td>
+                <td class="px-gutter-sm py-gutter-sm">11</td>
+                <td class="px-gutter-sm py-gutter-sm">0</td>
+                <td class="px-gutter-sm py-gutter-sm">1</td>
+                <td class="px-gutter-sm py-gutter-sm">2</td>
+                <td class="px-gutter-sm py-gutter-sm">13</td>
+                <td class="px-gutter-sm py-gutter-sm">25</td>
+                <td class="px-gutter-sm py-gutter-sm">22</td>
+                <td class="px-gutter-md py-gutter-sm text-light-on-surface">589</td>
+              </tr>
+              <tr class="hover:bg-light-surface-container-low">
+                <td class="px-gutter-md py-gutter-sm text-left font-body text-body-md text-light-on-surface" data-design-text-token="body-md">2022</td>
+                <td class="px-gutter-sm py-gutter-sm">88</td>
+                <td class="px-gutter-sm py-gutter-sm bg-warning-container text-on-warning-container">143</td>
+                <td class="px-gutter-sm py-gutter-sm">82</td>
+                <td class="px-gutter-sm py-gutter-sm bg-light-error-container text-light-on-error-container">180</td>
+                <td class="px-gutter-sm py-gutter-sm">115</td>
+                <td class="px-gutter-sm py-gutter-sm">26</td>
+                <td class="px-gutter-sm py-gutter-sm">3</td>
+                <td class="px-gutter-sm py-gutter-sm">0</td>
+                <td class="px-gutter-sm py-gutter-sm">11</td>
+                <td class="px-gutter-sm py-gutter-sm">24</td>
+                <td class="px-gutter-sm py-gutter-sm">47</td>
+                <td class="px-gutter-sm py-gutter-sm">37</td>
+                <td class="px-gutter-md py-gutter-sm text-light-on-surface">756</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    const MONTHLY_DATA = {
+      'ALL': {
+        count: [187, 339, 529, 434, 170, 92, 14, 16, 20, 39, 90, 90],
+        area:  [840, 2150, 121420, 4820, 1680, 420, 35, 62, 110, 290, 1980, 1121.49],
+        totalCount: '2,020', totalArea: '134,928.49', peak: '3월 · 529건'
+      },
+      '2025': {
+        count: [44, 74, 144, 82, 6, 27, 11, 8, 1, 0, 0, 0],
+        area:  [120, 380, 103450, 890, 18, 95, 32, 24, 2.38, 0, 0, 0],
+        totalCount: '397', totalArea: '105,011.38', peak: '3월 · 144건'
+      },
+      '2024': {
+        count: [17, 11, 74, 67, 17, 28, 0, 7, 6, 2, 18, 31],
+        area:  [8.2, 4.1, 46.5, 38.2, 6.4, 11.3, 0, 1.8, 1.4, 0.5, 5.2, 8.33],
+        totalCount: '278', totalArea: '131.93', peak: '3월 · 74건'
+      },
+      '2023': {
+        count: [38, 111, 229, 105, 32, 11, 0, 1, 2, 13, 25, 22],
+        area:  [145, 620, 2890, 980, 140, 28, 0, 1.2, 3.8, 42, 78, 60.02],
+        totalCount: '589', totalArea: '4,988.02', peak: '3월 · 229건'
+      },
+      '2022': {
+        count: [88, 143, 82, 180, 115, 26, 3, 0, 11, 24, 47, 37],
+        area:  [566.8, 1145.9, 15033.5, 2911.8, 1515.6, 285.7, 3.0, 0, 102.8, 247.5, 1896.8, 1087.76],
+        totalCount: '756', totalArea: '24,797.16', peak: '4월 · 180건'
+      }
+    };
+
+    let currentYear = 'ALL';
+    let currentMetric = 'count';
+
+    function renderMonthlyBars() {
+      const container = document.getElementById('monthly-bars');
+      const data = MONTHLY_DATA[currentYear][currentMetric];
+      const maxVal = Math.max(...data, 1);
+
+      const titleMap = {
+        'ALL': '1–12월 월별 발생 추이 (4개년 합계)',
+        '2025': '2025년 월별 발생 추이 (1–9월)',
+        '2024': '2024년 월별 발생 추이',
+        '2023': '2023년 월별 발생 추이',
+        '2022': '2022년 월별 발생 추이'
+      };
+      document.getElementById('monthly-chart-title').textContent = titleMap[currentYear];
+      document.getElementById('monthly-chart-unit').textContent = currentMetric === 'count' ? '단위: 건' : '단위: ha';
+
+      container.innerHTML = data.map((val, idx) => {
+        const h = val === 0 ? 2 : Math.max(6, Math.round((val / maxVal) * 100));
+        const isSpring = idx >= 1 && idx <= 3;
+        const barColor = val === 0
+          ? 'bg-light-surface-container'
+          : (isSpring ? (currentMetric === 'area' ? 'bg-light-error' : 'bg-light-primary') : 'bg-light-secondary');
+        const label = currentMetric === 'count' ? `${val}` : (val >= 1000 ? `${Math.round(val/1000)}k` : `${Math.round(val)}`);
+        return `
+          <div class="flex flex-col items-center justify-end h-full gap-gutter-xs">
+            <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">${label}</span>
+            <div class="w-full rounded-t ${barColor} transition-all duration-surface-enter" style="height:${h}%"></div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setTrendMetric(metric) {
+      currentMetric = metric;
+      const btnCount = document.getElementById('btn-trend-count');
+      const btnArea = document.getElementById('btn-trend-area');
+      if (metric === 'count') {
+        btnCount.className = 'px-gutter-md py-gutter-xs rounded-sm bg-light-surface-container-lowest text-light-primary font-body text-label-lg shadow-[0_1px_2px_rgba(34,26,24,0.06)] transition-colors duration-state-change';
+        btnArea.className = 'px-gutter-md py-gutter-xs rounded-sm text-light-on-surface-variant hover:text-light-on-surface font-body text-label-lg transition-colors duration-state-change';
+      } else {
+        btnArea.className = 'px-gutter-md py-gutter-xs rounded-sm bg-light-surface-container-lowest text-light-primary font-body text-label-lg shadow-[0_1px_2px_rgba(34,26,24,0.06)] transition-colors duration-state-change';
+        btnCount.className = 'px-gutter-md py-gutter-xs rounded-sm text-light-on-surface-variant hover:text-light-on-surface font-body text-label-lg transition-colors duration-state-change';
+      }
+      renderMonthlyBars();
+    }
+
+    function setFocusYear(year, el) {
+      currentYear = year;
+      document.querySelectorAll('.trend-year-chip').forEach(btn => {
+        btn.setAttribute('aria-pressed', 'false');
+        btn.className = 'trend-year-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant font-body text-body-sm transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low';
+      });
+      el.setAttribute('aria-pressed', 'true');
+      el.className = 'trend-year-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary border border-light-primary font-body text-body-sm transition-colors duration-state-change ease-state-change';
+
+      const d = MONTHLY_DATA[year];
+      document.getElementById('trend-kpi-count').textContent = d.totalCount;
+      document.getElementById('trend-kpi-area').textContent = d.totalArea;
+      document.getElementById('trend-kpi-peak').textContent = d.peak;
+      renderMonthlyBars();
+    }
+
+    renderMonthlyBars();
+  </script>
+
+
+</body></html>

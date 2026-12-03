@@ -1,0 +1,644 @@
+<!DOCTYPE html><html lang="ko"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>실시간 산불 위험도 예측 및 경보 — 산불예방통계 (Sanbul Analytics)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#6E2517',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#8C3B2B',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#2C694E',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D8F3E5',
+        'light-on-secondary-container': '#133A29',
+        'light-tertiary': '#004541',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#D2EBE8',
+        'light-on-tertiary-container': '#003733',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF8F5',
+        'light-on-background': '#221A18',
+        'light-surface': '#FAF8F5',
+        'light-surface-dim': '#EAE3DC',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F5F1EC',
+        'light-surface-container': '#EFE9E2',
+        'light-surface-container-high': '#E8E0D8',
+        'light-surface-container-highest': '#E0D7CE',
+        'light-on-surface': '#221A18',
+        'light-surface-variant': '#EFE9E2',
+        'light-on-surface-variant': '#55423F',
+        'light-outline': '#88726E',
+        'light-outline-variant': '#DBC1BC',
+        'light-inverse-surface': '#382E2C',
+        'light-inverse-on-surface': '#FAF8F5',
+        'light-inverse-primary': '#FFB4A5',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"IBM Plex Sans KR"', 'sans-serif'],
+        'headline': ['"IBM Plex Sans KR"', 'sans-serif'],
+        'title': ['"Noto Sans KR"', 'sans-serif'],
+        'body': ['"Noto Sans KR"', 'sans-serif'],
+        'label': ['"Noto Sans KR"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'mono-metric': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Noto+Sans+KR:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Application Header (Shared Shell) -->
+    <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant">
+      <div class="max-w-[1360px] mx-auto px-gutter-lg md:px-page-margin h-16 flex items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-xl">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-light-primary text-light-on-primary">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">forest</span>
+            </span>
+            <div class="flex flex-col">
+              <span class="font-headline text-title-md text-light-on-surface leading-tight" data-design-text-token="title-md">산불예방통계</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">산림청·지자체 방재 분석 시스템</span>
+            </div>
+          </div>
+
+          <nav aria-label="주 메뉴" class="hidden md:flex items-center gap-gutter-xs">
+            <a href="../regional-cause-analysis/RegionalCauseAnalysis.html" class="px-gutter-md py-gutter-sm rounded font-body text-label-lg text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">지역별·원인별 심층 분석</span>
+            </a>
+            <a href="../realtime-risk-alert/RealtimeRiskAlert.html" aria-current="page" class="px-gutter-md py-gutter-sm rounded bg-light-surface-container font-body text-label-lg text-light-primary transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">실시간 위험도·경보</span>
+            </a>
+            <a href="../monthly-annual-trends/MonthlyAnnualTrends.html" class="px-gutter-md py-gutter-sm rounded font-body text-label-lg text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">월별·연도별 추이</span>
+            </a>
+            <a href="#explorer" class="px-gutter-md py-gutter-sm rounded font-body text-label-lg text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">발생 이력 탐색</span>
+            </a>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-gutter-md">
+          <span class="hidden sm:inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low border border-light-outline-variant font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
+            <span class="material-symbols-outlined text-[15px] text-light-secondary" aria-hidden="true">database</span>
+            <span data-design-text-token="mono-sm">2022–2025 · 2,020건</span>
+          </span>
+          <!-- COMPONENT: button-primary -->
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" onclick="document.getElementById(&#39;alert-action-section&#39;).scrollIntoView({behavior:&#39;smooth&#39;})" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary font-body text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
+            <span data-design-text-token="label-lg">예방 대책 보기</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 max-w-[1360px] w-full mx-auto px-gutter-lg md:px-page-margin py-section flex flex-col gap-section">
+
+      <!-- Page Title & Forecast Window Toggle -->
+      <section class="flex flex-col gap-gutter-lg">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 class="font-headline text-display-lg-mobile md:text-display-lg text-light-on-surface text-balance" data-design-text-token="display-lg">
+              실시간 산불 위험도 예측 및 경보
+            </h1>
+            <p class="font-body text-body-md text-light-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-md">
+              기상 건조도·풍속 조건과 과거 산불 발생 패턴(2022–2025)을 결합해 시군구별 발화 위험 지수와 선제 경보 단계를 모니터링합니다.
+            </p>
+          </div>
+
+          <!-- Forecast Horizon Toggle -->
+          <div class="inline-flex items-center p-gutter-xs rounded bg-light-surface-container border border-light-outline-variant self-start md:self-auto" role="group" aria-label="예측 시점 전환">
+            <button type="button" id="btn-horizon-now" onclick="setHorizon(&#39;now&#39;)" class="px-gutter-md py-gutter-xs rounded-sm bg-light-surface-container-lowest text-light-primary font-body text-label-lg shadow-[0_1px_2px_rgba(34,26,24,0.06)] transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">현재 실시간</span>
+            </button>
+            <button type="button" id="btn-horizon-3h" onclick="setHorizon(&#39;3h&#39;)" class="px-gutter-md py-gutter-xs rounded-sm text-light-on-surface-variant hover:text-light-on-surface font-body text-label-lg transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">+3시간 (14시 피크)</span>
+            </button>
+            <button type="button" id="btn-horizon-24h" onclick="setHorizon(&#39;24h&#39;)" class="px-gutter-md py-gutter-xs rounded-sm text-light-on-surface-variant hover:text-light-on-surface font-body text-label-lg transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">+24시간 예보</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Alert Level Filter Chips -->
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md bg-light-surface-container-lowest border border-light-outline-variant rounded-md px-gutter-lg py-gutter-md">
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <span class="font-body text-label-lg text-light-on-surface-variant mr-gutter-xs" data-design-text-token="label-lg">경보 단계</span>
+            <!-- COMPONENT: chip-filter-selected -->
+            <button data-component-id="chip-filter-selected" data-component-type="chip" data-component-variant="filter" aria-pressed="true" type="button" onclick="setAlertFilter(&#39;ALL&#39;, this)" class="alert-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary border border-light-primary font-body text-body-sm transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="body-sm">전체 관측 지역</span>
+            </button>
+            <!-- COMPONENT: chip-action -->
+            <button data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" onclick="setAlertFilter(&#39;심각&#39;, this)" class="alert-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant font-body text-body-sm transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low">
+              <span data-design-text-token="body-sm">심각 (86점+)</span>
+            </button>
+            <button data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" onclick="setAlertFilter(&#39;경계&#39;, this)" class="alert-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant font-body text-body-sm transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low">
+              <span data-design-text-token="body-sm">경계 (70–85점)</span>
+            </button>
+            <button data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" onclick="setAlertFilter(&#39;주의&#39;, this)" class="alert-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant font-body text-body-sm transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low">
+              <span data-design-text-token="body-sm">주의 (55–69점)</span>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-gutter-sm">
+            <!-- COMPONENT: chip-with-icon -->
+            <span data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-warning-container text-on-warning-container font-body text-body-sm">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">notifications_active</span>
+              <span data-design-text-token="body-sm">동해안·경북 건조·강풍 특보 발효 중</span>
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Top KPI Strip (4 metrics) -->
+      <section aria-label="실시간 위험도 핵심 지표" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-xl items-stretch">
+        <!-- COMPONENT: card-elevated -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl shadow-[0_2px_10px_rgba(34,26,24,0.04)] flex flex-col justify-between gap-gutter-sm">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <h2 class="font-body text-label-lg text-light-on-surface-variant" data-design-text-token="label-lg">전국 평균 위험지수</h2>
+            <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">speed</span>
+          </header>
+          <div class="flex items-baseline gap-gutter-sm">
+            <span id="kpi-index" class="font-mono text-mono-metric text-light-on-surface tabular-nums" data-design-text-token="mono-metric">74.2</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">/ 100점</span>
+          </div>
+          <p id="kpi-index-sub" class="font-body text-body-sm text-warning" data-design-text-token="body-sm">경계 단계 · 전일 대비 +8.4점 상승</p>
+        </article>
+
+        <!-- COMPONENT: card-elevated -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl shadow-[0_2px_10px_rgba(34,26,24,0.04)] flex flex-col justify-between gap-gutter-sm">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <h2 class="font-body text-label-lg text-light-on-surface-variant" data-design-text-token="label-lg">심각·경계 발령 지역</h2>
+            <span class="material-symbols-outlined text-[18px] text-light-error" aria-hidden="true">warning</span>
+          </header>
+          <div class="flex items-baseline gap-gutter-sm">
+            <span id="kpi-alerts" class="font-mono text-mono-metric text-light-error tabular-nums" data-design-text-token="mono-metric">28</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">개 시군구</span>
+          </div>
+          <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">심각 9곳 · 경계 19곳 (선제 대응 대상)</p>
+        </article>
+
+        <!-- COMPONENT: card-elevated -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl shadow-[0_2px_10px_rgba(34,26,24,0.04)] flex flex-col justify-between gap-gutter-sm">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <h2 class="font-body text-label-lg text-light-on-surface-variant" data-design-text-token="label-lg">고위험 예측 시간대</h2>
+            <span class="material-symbols-outlined text-[18px] text-warning" aria-hidden="true">schedule</span>
+          </header>
+          <div class="flex items-center gap-gutter-sm">
+            <span class="font-headline text-headline-lg text-light-on-surface tabular-nums" data-design-text-token="headline-lg">12:00–15:00</span>
+          </div>
+          <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">과거 산불 52.8% 집중 · 14시 최고 위험</p>
+        </article>
+
+        <!-- COMPONENT: card-elevated -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl shadow-[0_2px_10px_rgba(34,26,24,0.04)] flex flex-col justify-between gap-gutter-sm">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <h2 class="font-body text-label-lg text-light-on-surface-variant" data-design-text-token="label-lg">최우선 경보 권역</h2>
+            <span class="material-symbols-outlined text-[18px] text-light-secondary" aria-hidden="true">my_location</span>
+          </header>
+          <div class="flex items-center gap-gutter-sm">
+            <span class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">경북 의성·울진</span>
+          </div>
+          <p class="font-body text-body-sm text-light-error" data-design-text-token="body-sm">최고 92점(심각) · 실효습도 28% 미만</p>
+        </article>
+      </section>
+
+      <!-- Main 2-Column Split: Regional Risk Table + Selected Region Forecast Inspector -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+        <!-- Left (7 cols): 시군구별 실시간 위험도 예측 및 경보 테이블 -->
+        <div class="lg:col-span-7 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl shadow-[0_2px_10px_rgba(34,26,24,0.04)] flex flex-col gap-gutter-lg">
+          <div class="flex items-start justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">시군구별 실시간 위험도 예측 현황</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">행을 선택하면 우측에서 기상 요인·시간대별 예측 곡선과 경보 발령을 제어할 수 있습니다.</p>
+            </div>
+            <span id="table-count-badge" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">8개 주요 시군구</span>
+          </div>
+
+          <!-- COMPONENT: table-interactive -->
+          <div data-component-id="table-interactive" data-component-type="table" data-component-variant="interactive" class="w-full overflow-x-auto border border-light-outline-variant rounded">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                <tr>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface-variant whitespace-nowrap">
+                    <span data-design-text-token="body-sm">시군구</span>
+                  </th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface-variant text-right whitespace-nowrap">
+                    <span data-design-text-token="body-sm">위험지수</span>
+                  </th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface-variant whitespace-nowrap">
+                    <span data-design-text-token="body-sm">경보 단계</span>
+                  </th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface-variant">
+                    <span data-design-text-token="body-sm">기상 및 과거 주요 원인</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody id="risk-table-body" class="divide-y divide-light-outline-variant">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Right (5 cols): 선택 시군구 예측 상세 & 선제 경보 발령 패널 -->
+        <div class="lg:col-span-5 flex flex-col gap-gutter-xl">
+
+          <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl shadow-[0_2px_10px_rgba(34,26,24,0.04)] flex flex-col gap-gutter-lg">
+            <header class="flex items-start justify-between gap-gutter-md pb-gutter-md border-b border-light-outline-variant">
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">선택 지역 상세 예측</span>
+                <h2 id="inspector-title" class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">경북 의성군</h2>
+              </div>
+              <span id="inspector-badge" class="inline-flex items-center px-gutter-md py-gutter-xs rounded-full bg-light-error-container text-light-on-error-container font-body text-label-lg" data-design-text-token="label-lg">
+                심각 · 92점
+              </span>
+            </header>
+
+            <!-- Risk Factor Breakdown -->
+            <div class="flex flex-col gap-gutter-md">
+              <h3 class="font-body text-label-lg text-light-on-surface" data-design-text-token="label-lg">위험 산출 요인 분해</h3>
+
+              <div class="grid grid-cols-2 gap-gutter-sm">
+                <div class="p-gutter-md rounded bg-light-surface-container-low flex flex-col gap-gutter-xs">
+                  <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">실효습도</span>
+                  <span id="inspector-humidity" class="font-mono text-title-md text-light-error tabular-nums" data-design-text-token="title-md">26% (건조)</span>
+                </div>
+                <div class="p-gutter-md rounded bg-light-surface-container-low flex flex-col gap-gutter-xs">
+                  <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">순간풍속</span>
+                  <span id="inspector-wind" class="font-mono text-title-md text-light-on-surface tabular-nums" data-design-text-token="title-md">14.2 m/s</span>
+                </div>
+              </div>
+
+              <div class="p-gutter-md rounded bg-light-surface-container-low flex flex-col gap-gutter-xs">
+                <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">과거 동일 시기(2022–2025) 주요 발화 패턴</span>
+                <span id="inspector-history" class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">농산부산물 소각 · 성묘객 실화 (3월 대형화 이력)</span>
+              </div>
+            </div>
+
+            <!-- 24-Hour Forecast Curve Bars -->
+            <div class="flex flex-col gap-gutter-xs pt-gutter-sm border-t border-light-outline-variant">
+              <div class="flex items-center justify-between">
+                <h3 class="font-body text-label-lg text-light-on-surface" data-design-text-token="label-lg">향후 12시간 위험지수 추이</h3>
+                <span id="inspector-peak" class="font-mono text-mono-sm text-light-primary tabular-nums" data-design-text-token="mono-sm">14시 최고 94점</span>
+              </div>
+              <div id="forecast-bars" class="flex items-end justify-between gap-1.5 h-24 pt-gutter-sm">
+                <!-- Populated by JS -->
+              </div>
+              <div class="flex items-center justify-between font-mono text-mono-sm text-light-on-surface-variant tabular-nums pt-gutter-xs border-t border-light-outline-variant">
+                <span data-design-text-token="mono-sm">09시</span>
+                <span class="text-light-primary" data-design-text-token="mono-sm">14시 (피크)</span>
+                <span data-design-text-token="mono-sm">18시</span>
+                <span data-design-text-token="mono-sm">21시</span>
+              </div>
+            </div>
+
+            <!-- Alert Dispatch Actions -->
+            <div class="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
+              <div id="dispatch-feedback" class="hidden p-gutter-md rounded bg-light-secondary-container text-light-on-secondary-container font-body text-body-sm">
+                <span id="dispatch-feedback-text" data-design-text-token="body-sm">경보 발령이 지자체 방재 상황실로 전송되었습니다.</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-gutter-sm">
+                <!-- COMPONENT: button-primary -->
+                <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" onclick="triggerAlertDispatch()" class="flex-1 inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary font-body text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">campaign</span>
+                  <span data-design-text-token="label-lg">지자체 긴급 경보 발령</span>
+                </button>
+                <!-- COMPONENT: button-secondary -->
+                <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" onclick="triggerPatrolDispatch()" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-body text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low">
+                  <span data-design-text-token="label-lg">순찰 배치</span>
+                </button>
+              </div>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- Bottom: 활성 경보 발령 권고 및 현장 대응 지침 -->
+      <section id="alert-action-section" class="flex flex-col gap-gutter-lg">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-sm">
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">경보 단계별 선제 예방 대응 지침</h2>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">위험지수 70점 이상 시군구에 즉시 적용되는 과거 원인 맞춤형 방재 조치입니다.</p>
+          </div>
+          <span class="font-body text-body-sm text-light-secondary" data-design-text-token="body-sm">실시간 연동</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-xl items-stretch">
+          <!-- COMPONENT: card-action -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl shadow-[0_2px_10px_rgba(34,26,24,0.04)] flex flex-col justify-between gap-gutter-lg">
+            <header class="flex flex-col gap-gutter-sm">
+              <span class="self-start inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-light-error-container text-light-on-error-container font-body text-body-sm" data-design-text-token="body-sm">심각 · 86점 이상</span>
+              <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">경북 의성·울진 입산 통제 및 소각 금지</h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant text-pretty" data-design-text-token="body-sm">강풍·건조 특보 구간 내 농산부산물 소각과 성묘객 화기 소지를 전면 통제하고 진화 헬기 전진 배치를 권고합니다.</p>
+            </header>
+            <footer class="flex items-center justify-end">
+              <button type="button" onclick="selectMunicipality(&#39;경북 의성군&#39;)" class="px-gutter-md py-gutter-xs rounded bg-light-secondary-container text-light-on-secondary-container font-body text-label-lg hover:opacity-90">
+                <span data-design-text-token="label-lg">의성군 상세 보기</span>
+              </button>
+            </footer>
+          </article>
+
+          <!-- COMPONENT: card-action -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl shadow-[0_2px_10px_rgba(34,26,24,0.04)] flex flex-col justify-between gap-gutter-lg">
+            <header class="flex flex-col gap-gutter-sm">
+              <span class="self-start inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-warning-container text-on-warning-container font-body text-body-sm" data-design-text-token="body-sm">경계 · 70–85점</span>
+              <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">경기 양평·남양주 등산로 집중 순찰</h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant text-pretty" data-design-text-token="body-sm">12–15시 입산자 실화 및 담뱃불 발화 빈도가 높은 수도권 근교 주요 등산로 입구에 감시 인력을 집중 배치합니다.</p>
+            </header>
+            <footer class="flex items-center justify-end">
+              <button type="button" onclick="selectMunicipality(&#39;경기 양평군&#39;)" class="px-gutter-md py-gutter-xs rounded bg-light-secondary-container text-light-on-secondary-container font-body text-label-lg hover:opacity-90">
+                <span data-design-text-token="label-lg">양평군 상세 보기</span>
+              </button>
+            </footer>
+          </article>
+
+          <!-- COMPONENT: card-action -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl shadow-[0_2px_10px_rgba(34,26,24,0.04)] flex flex-col justify-between gap-gutter-lg">
+            <header class="flex flex-col gap-gutter-sm">
+              <span class="self-start inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container text-light-on-surface-variant font-body text-body-sm" data-design-text-token="body-sm">작업장·강풍 경보</span>
+              <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">경남 산청·강원 강릉 불티 비화 차단</h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant text-pretty" data-design-text-token="body-sm">산림 인접 작업장 예초기·용접 작업 일시 중지 권고 및 주택화재 비화 취약 가구 사전 점검을 실시합니다.</p>
+            </header>
+            <footer class="flex items-center justify-end">
+              <button type="button" onclick="selectMunicipality(&#39;경남 산청군&#39;)" class="px-gutter-md py-gutter-xs rounded bg-light-secondary-container text-light-on-secondary-container font-body text-label-lg hover:opacity-90">
+                <span data-design-text-token="label-lg">산청군 상세 보기</span>
+              </button>
+            </footer>
+          </article>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    const RISK_REGIONS = [
+      {
+        name: '경북 의성군',
+        scoreNow: 92, score3h: 95, score24h: 88,
+        level: '심각',
+        humidity: '26% (매우 건조)',
+        wind: '14.2 m/s (남서)',
+        factor: '건조특보 · 농산부산물 소각/성묘객 이력',
+        curve: [74, 80, 86, 92, 95, 94, 88, 79, 71, 66]
+      },
+      {
+        name: '경북 울진군',
+        scoreNow: 89, score3h: 92, score24h: 84,
+        level: '심각',
+        humidity: '28% (매우 건조)',
+        wind: '15.6 m/s (서풍)',
+        factor: '강풍경보 · 도로변/쓰레기 소각 이력',
+        curve: [72, 78, 84, 89, 92, 90, 84, 76, 68, 63]
+      },
+      {
+        name: '경남 산청군',
+        scoreNow: 87, score3h: 90, score24h: 81,
+        level: '심각',
+        humidity: '29% (건조)',
+        wind: '12.8 m/s (남서)',
+        factor: '건조주의 · 예초기/작업장 불티 이력',
+        curve: [70, 75, 81, 87, 90, 88, 82, 74, 67, 62]
+      },
+      {
+        name: '강원 강릉시',
+        scoreNow: 86, score3h: 89, score24h: 83,
+        level: '심각',
+        humidity: '27% (매우 건조)',
+        wind: '16.4 m/s (양간지풍)',
+        factor: '양간지풍 · 입산자 실화/주택비화 위험',
+        curve: [71, 76, 82, 86, 89, 87, 83, 75, 69, 64]
+      },
+      {
+        name: '경기 양평군',
+        scoreNow: 81, score3h: 84, score24h: 73,
+        level: '경계',
+        humidity: '34% (건조)',
+        wind: '8.5 m/s (서풍)',
+        factor: '발생빈도 1위(44건) · 주말 입산자 실화',
+        curve: [62, 68, 75, 81, 84, 82, 75, 67, 60, 55]
+      },
+      {
+        name: '울산 울주군',
+        scoreNow: 79, score3h: 82, score24h: 74,
+        level: '경계',
+        humidity: '33% (건조)',
+        wind: '10.1 m/s (남서)',
+        factor: '발생빈도 2위(39건) · 농산폐기물 소각',
+        curve: [60, 66, 73, 79, 82, 80, 74, 66, 59, 54]
+      },
+      {
+        name: '경기 남양주시',
+        scoreNow: 76, score3h: 79, score24h: 69,
+        level: '경계',
+        humidity: '36% (주의)',
+        wind: '7.4 m/s (서풍)',
+        factor: '생활권 근교(38건) · 담뱃불/입산자 실화',
+        curve: [58, 64, 70, 76, 79, 77, 70, 62, 56, 52]
+      },
+      {
+        name: '충남 공주시',
+        scoreNow: 67, score3h: 71, score24h: 64,
+        level: '주의',
+        humidity: '41% (보통)',
+        wind: '6.8 m/s (북서)',
+        factor: '다발 시군구(32건) · 논밭두렁/쓰레기 소각',
+        curve: [52, 56, 62, 67, 71, 69, 63, 57, 51, 48]
+      }
+    ];
+
+    let currentHorizon = 'now';
+    let currentFilter = 'ALL';
+    let selectedName = '경북 의성군';
+
+    function getScore(item) {
+      if (currentHorizon === '3h') return item.score3h;
+      if (currentHorizon === '24h') return item.score24h;
+      return item.scoreNow;
+    }
+
+    function getLevelStyle(level) {
+      if (level === '심각') return 'bg-light-error-container text-light-on-error-container';
+      if (level === '경계') return 'bg-warning-container text-on-warning-container';
+      return 'bg-light-surface-container text-light-on-surface-variant';
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('risk-table-body');
+      const filtered = RISK_REGIONS.filter(r => currentFilter === 'ALL' || r.level === currentFilter);
+      document.getElementById('table-count-badge').textContent = `${filtered.length}개 시군구`;
+
+      tbody.innerHTML = filtered.map(item => {
+        const score = getScore(item);
+        const isSelected = item.name === selectedName;
+        const rowBg = isSelected ? 'bg-light-surface-container-low' : 'hover:bg-light-surface-container-low';
+        const scoreColor = score >= 86 ? 'text-light-error' : (score >= 70 ? 'text-warning' : 'text-light-on-surface');
+        return `
+          <tr onclick="selectMunicipality('${item.name}')" class="${rowBg} cursor-pointer transition-colors duration-state-change">
+            <td class="px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface whitespace-nowrap">
+              <span data-design-text-token="body-md">${item.name}</span>
+            </td>
+            <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm ${scoreColor} text-right tabular-nums whitespace-nowrap" data-design-text-token="mono-sm">${score}점</td>
+            <td class="px-gutter-md py-gutter-sm whitespace-nowrap">
+              <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full ${getLevelStyle(item.level)} font-body text-body-sm" data-design-text-token="body-sm">${item.level}</span>
+            </td>
+            <td class="px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface-variant">
+              <span data-design-text-token="body-sm">${item.factor}</span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderInspector() {
+      const item = RISK_REGIONS.find(r => r.name === selectedName) || RISK_REGIONS[0];
+      const score = getScore(item);
+      document.getElementById('inspector-title').textContent = item.name;
+      const badge = document.getElementById('inspector-badge');
+      badge.textContent = `${item.level} · ${score}점`;
+      badge.className = `inline-flex items-center px-gutter-md py-gutter-xs rounded-full ${getLevelStyle(item.level)} font-body text-label-lg`;
+
+      document.getElementById('inspector-humidity').textContent = item.humidity;
+      document.getElementById('inspector-wind').textContent = item.wind;
+      document.getElementById('inspector-history').textContent = item.factor;
+      document.getElementById('inspector-peak').textContent = `14시 최고 ${item.score3h}점`;
+
+      const bars = document.getElementById('forecast-bars');
+      bars.innerHTML = item.curve.map((v, idx) => {
+        const color = v >= 86 ? 'bg-light-error' : (v >= 70 ? 'bg-light-primary' : 'bg-light-outline-variant');
+        return `<div class="flex-1 flex flex-col items-center justify-end h-full"><div class="w-full rounded-t ${color}" style="height:${v}%"></div></div>`;
+      }).join('');
+
+      document.getElementById('dispatch-feedback').classList.add('hidden');
+    }
+
+    function selectMunicipality(name) {
+      selectedName = name;
+      renderTable();
+      renderInspector();
+    }
+
+    function setAlertFilter(level, el) {
+      currentFilter = level;
+      document.querySelectorAll('.alert-chip').forEach(btn => {
+        btn.setAttribute('aria-pressed', 'false');
+        btn.className = 'alert-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant font-body text-body-sm transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low';
+      });
+      el.setAttribute('aria-pressed', 'true');
+      el.className = 'alert-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary border border-light-primary font-body text-body-sm transition-colors duration-state-change ease-state-change';
+      renderTable();
+    }
+
+    function setHorizon(horizon) {
+      currentHorizon = horizon;
+      const map = { 'now': 'btn-horizon-now', '3h': 'btn-horizon-3h', '24h': 'btn-horizon-24h' };
+      Object.entries(map).forEach(([k, id]) => {
+        const btn = document.getElementById(id);
+        if (k === horizon) {
+          btn.className = 'px-gutter-md py-gutter-xs rounded-sm bg-light-surface-container-lowest text-light-primary font-body text-label-lg shadow-[0_1px_2px_rgba(34,26,24,0.06)] transition-colors duration-state-change';
+        } else {
+          btn.className = 'px-gutter-md py-gutter-xs rounded-sm text-light-on-surface-variant hover:text-light-on-surface font-body text-label-lg transition-colors duration-state-change';
+        }
+      });
+
+      const kpiIndex = document.getElementById('kpi-index');
+      const kpiSub = document.getElementById('kpi-index-sub');
+      if (horizon === 'now') {
+        kpiIndex.textContent = '74.2';
+        kpiSub.textContent = '경계 단계 · 전일 대비 +8.4점 상승';
+      } else if (horizon === '3h') {
+        kpiIndex.textContent = '79.6';
+        kpiSub.textContent = '14시 건조·강풍 피크 · 심각 지역 확대';
+      } else {
+        kpiIndex.textContent = '71.8';
+        kpiSub.textContent = '내일 오전 습도 회복 후 오후 재상승 예측';
+      }
+      renderTable();
+      renderInspector();
+    }
+
+    function triggerAlertDispatch() {
+      const box = document.getElementById('dispatch-feedback');
+      const txt = document.getElementById('dispatch-feedback-text');
+      txt.textContent = `${selectedName} 지자체 방재 상황실로 긴급 산불 경보가 발령되었습니다.`;
+      box.classList.remove('hidden');
+    }
+
+    function triggerPatrolDispatch() {
+      const box = document.getElementById('dispatch-feedback');
+      const txt = document.getElementById('dispatch-feedback-text');
+      txt.textContent = `${selectedName} 주요 등산로·소각 취약지 순찰 배치 요청이 전송되었습니다.`;
+      box.classList.remove('hidden');
+    }
+
+    renderTable();
+    renderInspector();
+  </script>
+
+
+</body></html>
